@@ -1,0 +1,1972 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+     <link rel="icon" href="carta.webp">
+
+    <title>Una última carta...</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+
+            font-family: Georgia, "Times New Roman", serif;
+
+            background:
+                linear-gradient(rgba(5, 5, 10, .82),
+                    rgba(10, 7, 15, .88)),
+                url("stich.jpg");
+
+            background-size:
+                auto,
+                250px 250px;
+
+            background-repeat:
+                no-repeat,
+                repeat;
+
+            background-position:
+                center,
+                center;
+
+            background-attachment:
+                fixed,
+                fixed;
+
+            color: #f5f0e8;
+
+            min-height: 100vh;
+
+            overflow-x: hidden;
+        }
+
+
+        /* =========================================================
+   AUDIO
+========================================================= */
+
+        .audio-control {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+
+            width: 45px;
+            height: 45px;
+
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, .2);
+
+            background: rgba(0, 0, 0, .35);
+            backdrop-filter: blur(8px);
+
+            color: white;
+            font-size: 18px;
+
+            cursor: pointer;
+
+            opacity: 0;
+            pointer-events: none;
+
+            transition: .3s;
+        }
+
+        .audio-control.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .audio-control:hover {
+            transform: scale(1.08);
+        }
+
+
+        /* =========================================================
+   PANTALLA INICIAL
+========================================================= */
+
+        .inicio {
+
+            min-height: 100vh;
+
+            display: flex;
+            flex-direction: column;
+
+            justify-content: center;
+            align-items: center;
+
+            text-align: center;
+
+            padding: 25px;
+
+            position: relative;
+        }
+
+        .inicio::before {
+
+            content: "";
+
+            position: absolute;
+
+            width: 350px;
+            height: 350px;
+
+            background: rgba(255, 255, 255, .035);
+
+            border-radius: 50%;
+
+            filter: blur(70px);
+
+            top: 5%;
+            left: -120px;
+        }
+
+        .inicio::after {
+
+            content: "";
+
+            position: absolute;
+
+            width: 300px;
+            height: 300px;
+
+            background: rgba(120, 70, 110, .08);
+
+            border-radius: 50%;
+
+            filter: blur(80px);
+
+            bottom: 0;
+            right: -100px;
+        }
+
+        .frase-inicial {
+
+            max-width: 700px;
+
+            font-size: clamp(1.3rem, 3vw, 2rem);
+
+            line-height: 1.7;
+
+            color: #e8dfd3;
+
+            margin-bottom: 55px;
+
+            animation: aparecer 2s ease;
+
+            position: relative;
+
+            z-index: 2;
+        }
+
+
+        /* =========================================================
+   SOBRE
+========================================================= */
+
+        .contenedor-carta {
+
+            cursor: pointer;
+
+            text-align: center;
+
+            animation: aparecerCarta 2s ease;
+
+            z-index: 2;
+        }
+
+        .sobre {
+
+            width: 300px;
+            height: 200px;
+
+            position: relative;
+
+            margin: auto;
+
+            filter: drop-shadow(0 20px 25px rgba(0, 0, 0, .5));
+
+            transition: transform .4s ease;
+        }
+
+        .contenedor-carta:hover .sobre {
+
+            transform: translateY(-8px) scale(1.02);
+        }
+
+        .cuerpo-sobre {
+
+            position: absolute;
+
+            width: 100%;
+            height: 100%;
+
+            background: linear-gradient(145deg,
+                    #c9b8a4,
+                    #a89078);
+
+            border-radius: 4px;
+
+            overflow: hidden;
+
+            display: flex;
+
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cuerpo-sobre::before {
+
+            content: "";
+
+            position: absolute;
+
+            width: 0;
+            height: 0;
+
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+
+            border-top: 100px solid #b29a83;
+
+            top: 0;
+            left: 0;
+        }
+
+        .tapa {
+
+            position: absolute;
+
+            width: 0;
+            height: 0;
+
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+
+            border-bottom: 105px solid #d8c6b1;
+
+            top: 0;
+            left: 0;
+
+            transform-origin: top;
+
+            transition: transform 1.2s ease;
+
+            z-index: 3;
+        }
+
+        .corazon {
+
+            font-size: 42px;
+
+            z-index: 4;
+
+            color: #6d1e2b;
+
+            text-shadow:
+                0 0 15px rgba(109, 30, 43, .5);
+
+            animation: latido 1.8s infinite;
+        }
+
+        .tocar {
+
+            margin-top: 25px;
+
+            font-size: 1.1rem;
+
+            color: #bfb5aa;
+
+            letter-spacing: 1px;
+
+            animation: parpadeo 2s infinite;
+        }
+
+
+        /* =========================================================
+   CARTA
+========================================================= */
+
+        .carta-contenido {
+
+            display: none;
+
+            padding: 70px 20px;
+
+            animation: aparecer 1.5s ease;
+        }
+
+        .papel {
+
+            max-width: 850px;
+
+            margin: auto;
+
+            background: #f4ecdf;
+
+            color: #3c3027;
+
+            padding: 60px 50px;
+
+            border-radius: 3px;
+
+            box-shadow:
+                0 25px 70px rgba(0, 0, 0, .55);
+
+            position: relative;
+        }
+
+        .papel::before {
+
+            content: "";
+
+            position: absolute;
+
+            inset: 10px;
+
+            border: 1px solid rgba(110, 85, 60, .2);
+
+            pointer-events: none;
+        }
+
+        .papel h1 {
+
+            text-align: center;
+
+            font-size: clamp(2rem, 5vw, 3.2rem);
+
+            margin-bottom: 45px;
+
+            font-weight: normal;
+
+            opacity: 0;
+
+            animation: aparecer 2s ease forwards;
+        }
+
+
+        /* =========================================================
+   TEXTO ESCRIBIÉNDOSE
+========================================================= */
+
+        .mensaje {
+
+            font-size: 1.15rem;
+
+            line-height: 1.9;
+
+            min-height: 100px;
+        }
+
+        .parrafo-escritura {
+
+            margin-bottom: 28px;
+
+            min-height: 28px;
+        }
+
+
+        /*
+   Cursor de escritura
+*/
+
+        .cursor-escritura {
+
+            display: inline-block;
+
+            width: 2px;
+
+            height: 1.1em;
+
+            background: #3c3027;
+
+            margin-left: 3px;
+
+            vertical-align: middle;
+
+            animation: cursor 0.7s infinite;
+        }
+
+
+        /* =========================================================
+   VIDEOS
+========================================================= */
+
+        .seccion-videos {
+
+            margin-top: 70px;
+
+            padding-top: 45px;
+
+            border-top:
+                1px solid rgba(80, 60, 40, .2);
+
+            opacity: 0;
+
+            transform: translateY(30px);
+
+            transition:
+                opacity 1.5s ease,
+                transform 1.5s ease;
+        }
+
+        .seccion-videos.visible {
+
+            opacity: 1;
+
+            transform: translateY(0);
+        }
+
+        .seccion-videos h2 {
+
+            text-align: center;
+
+            font-weight: normal;
+
+            margin-bottom: 15px;
+
+            font-size: 2rem;
+        }
+
+        .descripcion-videos {
+
+            text-align: center;
+
+            margin-bottom: 35px;
+
+            color: #6d5a4a;
+        }
+
+        .video-item {
+
+            margin-bottom: 50px;
+
+            opacity: 0;
+
+            transform: translateY(25px);
+
+            transition:
+                opacity 1s ease,
+                transform 1s ease;
+        }
+
+        .video-item.visible {
+
+            opacity: 1;
+
+            transform: translateY(0);
+        }
+
+        .video-item h3 {
+
+            font-weight: normal;
+
+            margin-bottom: 15px;
+
+            font-size: 1.2rem;
+
+            text-align: center;
+        }
+
+        .video-contenedor {
+
+            width: 100%;
+
+            max-width: 400px;
+
+            margin: auto;
+
+            aspect-ratio: 9 / 16;
+
+            border-radius: 12px;
+
+            overflow: hidden;
+
+            background: #111;
+
+            box-shadow:
+                0 10px 30px rgba(0, 0, 0, .25);
+        }
+
+        .video-contenedor iframe {
+
+            width: 100%;
+
+            height: 100%;
+
+            border: none;
+        }
+
+
+        /* =========================================================
+   DESPEDIDA FINAL
+========================================================= */
+
+        .despedida-final {
+
+            text-align: center;
+
+            margin-top: 70px;
+
+            padding-top: 40px;
+
+            border-top:
+                1px solid rgba(80, 60, 40, .2);
+
+            opacity: 0;
+
+            transition: opacity 2s ease;
+        }
+
+        .despedida-final.visible {
+
+            opacity: 1;
+        }
+
+        .despedida-final p {
+
+            font-size: 1.2rem;
+
+            font-style: italic;
+
+            line-height: 1.8;
+        }
+
+        .nombres {
+
+            margin-top: 35px;
+
+            font-size: 1.4rem !important;
+
+            font-style: normal !important;
+        }
+
+        .fecha {
+
+            font-size: 1rem !important;
+
+            margin-top: 10px;
+
+            color: #796b5d;
+        }
+
+        /* =========================================================
+   CORAZONES ROTOS Y CARITAS TRISTES
+========================================================= */
+
+        .elementos-tristes {
+
+            position: fixed;
+
+            inset: 0;
+
+            pointer-events: none;
+
+            overflow: hidden;
+
+            z-index: 50;
+
+            display: none;
+        }
+
+        .elementos-tristes.activo {
+
+            display: block;
+        }
+
+        .triste {
+
+            position: absolute;
+
+            bottom: -80px;
+
+            font-size: 28px;
+
+            opacity: 0;
+
+            animation:
+                subirTriste linear forwards;
+
+            filter:
+                drop-shadow(0 0 8px rgba(255, 255, 255, .15));
+        }
+
+        @keyframes subirTriste {
+
+            0% {
+
+                transform:
+                    translateY(0) translateX(0) rotate(0deg);
+
+                opacity: 0;
+            }
+
+            10% {
+
+                opacity: .8;
+            }
+
+            50% {
+
+                transform:
+                    translateY(-50vh) translateX(35px) rotate(15deg);
+
+                opacity: .7;
+            }
+
+            80% {
+
+                opacity: .45;
+            }
+
+            100% {
+
+                transform:
+                    translateY(-115vh) translateX(-30px) rotate(-15deg);
+
+                opacity: 0;
+            }
+        }
+
+
+        /* =========================================================
+   BOTÓN CERRAR CARTA
+========================================================= */
+
+        .boton-cerrar {
+
+            display: block;
+
+            margin: 70px auto 20px;
+
+            padding: 13px 28px;
+
+            border-radius: 30px;
+
+            border: 1px solid rgba(80, 60, 40, .35);
+
+            background: transparent;
+
+            color: #5c4a3d;
+
+            font-family: Georgia, "Times New Roman", serif;
+
+            font-size: 1rem;
+
+            cursor: pointer;
+
+            transition:
+                all .4s ease;
+        }
+
+        .boton-cerrar:hover {
+
+            background: #5c4a3d;
+
+            color: #f4ecdf;
+
+            transform:
+                translateY(-3px);
+
+            box-shadow:
+                0 8px 20px rgba(0, 0, 0, .15);
+        }
+
+        .mensaje-cierre {
+
+            text-align: center;
+
+            font-size: .85rem;
+
+            color: #8b7a6a;
+
+            font-style: italic;
+
+            margin-top: 10px;
+        }
+
+
+        /* =========================================================
+   ANIMACIONES
+========================================================= */
+
+        @keyframes aparecer {
+
+            from {
+
+                opacity: 0;
+
+                transform:
+                    translateY(25px);
+            }
+
+            to {
+
+                opacity: 1;
+
+                transform:
+                    translateY(0);
+            }
+        }
+
+        @keyframes aparecerCarta {
+
+            from {
+
+                opacity: 0;
+
+                transform:
+                    scale(.8);
+            }
+
+            to {
+
+                opacity: 1;
+
+                transform:
+                    scale(1);
+            }
+        }
+
+        @keyframes latido {
+
+            0%,
+            100% {
+
+                transform: scale(1);
+            }
+
+            50% {
+
+                transform: scale(1.15);
+            }
+        }
+
+        @keyframes parpadeo {
+
+            0%,
+            100% {
+
+                opacity: .5;
+            }
+
+            50% {
+
+                opacity: 1;
+            }
+        }
+
+        @keyframes cursor {
+
+            0%,
+            50% {
+
+                opacity: 1;
+            }
+
+            51%,
+            100% {
+
+                opacity: 0;
+            }
+        }
+
+
+        /* =========================================================
+   CELULARES
+========================================================= */
+
+        @media (max-width:600px) {
+
+            .sobre {
+
+                width: 260px;
+
+                height: 175px;
+            }
+
+            .cuerpo-sobre::before {
+
+                border-left-width: 130px;
+
+                border-right-width: 130px;
+
+                border-top-width: 88px;
+            }
+
+            .tapa {
+
+                border-left-width: 130px;
+
+                border-right-width: 130px;
+
+                border-bottom-width: 90px;
+            }
+
+            .papel {
+
+                padding: 45px 25px;
+            }
+
+            .mensaje {
+
+                font-size: 1.05rem;
+
+                line-height: 1.8;
+            }
+
+        }
+    </style>
+
+
+</head>
+
+
+<body>
+
+    <!-- =========================================================
+     CORAZONES ROTOS Y CARITAS TRISTES
+========================================================= -->
+
+    <div class="elementos-tristes" id="elementosTristes">
+    </div>
+
+
+    <!-- =========================================================
+     MÚSICA
+========================================================= -->
+
+    <audio id="musica" loop>
+
+        <source src="titanic.mpeg" type="audio/mpeg">
+
+    </audio>
+
+
+    <!-- BOTÓN DE MÚSICA -->
+
+    <button class="audio-control" id="botonMusica" title="Activar / pausar música">
+
+        🔊
+
+    </button>
+
+
+    <!-- =========================================================
+     PANTALLA INICIAL
+========================================================= -->
+
+    <section class="inicio" id="inicio">
+
+
+        <p class="frase-inicial">
+
+            Hay cosas que nunca imaginé tener que decir...
+
+            <br><br>
+
+            pero algunas despedidas también
+            merecen ser recordadas.
+
+        </p>
+
+
+        <div class="contenedor-carta" id="abrirCarta">
+
+
+            <div class="sobre">
+
+
+                <div class="cuerpo-sobre">
+
+                    <span class="corazon">
+
+                        ♥️
+
+                    </span>
+
+                </div>
+
+
+                <div class="tapa"></div>
+
+
+            </div>
+
+
+            <p class="tocar">
+
+                Toca la carta para abrirla
+
+            </p>
+
+
+        </div>
+
+
+    </section>
+
+
+
+    <!-- =========================================================
+     CARTA
+========================================================= -->
+
+    <section class="carta-contenido" id="cartaContenido">
+
+
+        <div class="papel">
+
+
+            <h1>
+                Para Kimberly...
+            </h1>
+
+
+            <div class="mensaje" id="mensaje">
+
+
+                <!--
+                JAVASCRIPT ESCRIBIRÁ AQUÍ
+            -->
+
+
+            </div>
+
+
+
+            <!-- =================================================
+             VIDEOS
+        ================================================== -->
+
+            <div class="seccion-videos" id="seccionVideos">
+
+
+                <h2>
+
+                    Algunos recuerdos que hice para ti
+
+                </h2>
+
+
+                <p class="descripcion-videos">
+
+                    Tres pequeños recuerdos
+                    de una historia que significó mucho para mí.
+
+                </p>
+
+
+                <!-- VIDEO 1 -->
+
+                <div class="video-item" id="video1">
+
+
+                    <h3>
+
+                        Un recuerdo para ti - "Nuestros Recuerdos"
+
+                    </h3>
+
+
+                    <div class="video-contenedor">
+
+
+                        <iframe src="recuerdos.mp4" title="Nuestros recuerdos"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            allowfullscreen>
+
+                        </iframe>
+
+
+                    </div>
+
+
+                </div>
+
+
+
+                <!-- VIDEO 2 -->
+
+                <div class="video-item" id="video2">
+
+
+                    <h3>
+
+                        Otro recuerdo de nuestra historia - "Momentos a tu Lado"
+
+                    </h3>
+
+
+                    <div class="video-contenedor">
+
+
+                        <iframe src="momentos.mp4" title="Momentos a tu Lado"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            allowfullscreen>
+
+                        </iframe>
+
+
+                    </div>
+
+
+                </div>
+
+
+
+                <!-- VIDEO 3 -->
+
+                <div class="video-item" id="video3">
+
+
+                    <h3>
+
+                        Algo que hice pensando en ti - "Nuestra Primera y Ultima Navidad"
+
+                    </h3>
+
+
+                    <div class="video-contenedor">
+
+
+                        <iframe src="navidad.mp4" title="Nuestra Primera y Ultima Navidad"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            allowfullscreen>
+
+                        </iframe>
+
+
+                    </div>
+
+
+                </div>
+
+
+            </div>
+
+
+
+            <!-- =================================================
+             DESPEDIDA
+        ================================================== -->
+
+            <div class="despedida-final" id="despedidaFinal">
+
+
+                <p>
+
+                    No sé qué nos deparará el futuro.
+
+                    <br><br>
+
+                    Pero hoy me toca aceptar
+                    que debo continuar caminando solo y verte feliz
+                    aun que no sea mas conmigo mi reyna hermosa.
+
+                    <br><br>
+
+                    Gracias por haber sido parte de mi vida,
+                    de mi hermosa historia y de tantos momentos muy lindos que viví a tu lado y
+                    que nunca olvidaré.
+
+                    <br><br>
+
+                    Esta vez no me voy con odio ni con rencor.
+
+                    Me voy deseándote lo mejor del mundo y que encuentres
+                    aquello que buscas para tu vida.
+
+                    <br><br>
+
+                    Y yo también comenzaré
+                    a buscar mi propio camino sin ti mi reyna.
+
+                </p>
+
+
+                <p class="nombres">
+
+                    Alejandro (Chusito) & Kimberly (Mi Reyna)
+
+                </p>
+
+
+                <p class="fecha">
+
+                    01/09/2021 — ∞
+
+                </p>
+
+
+
+
+            </div>
+
+            <button class="boton-cerrar" id="botonCerrarCarta">
+
+                ✉️ Cerrar carta
+
+            </button>
+
+            <p class="mensaje-cierre">
+
+                Algunas historias no terminan porque se olviden,
+                sino porque llega el momento de seguir adelante.
+
+            </p>
+
+
+        </div>
+
+
+    </section>
+
+
+
+    <script>
+
+
+        /* =========================================================
+           ELEMENTOS
+        ========================================================= */
+
+        const abrirCarta =
+            document.getElementById("abrirCarta");
+
+        const cartaContenido =
+            document.getElementById("cartaContenido");
+
+        const tapa =
+            document.querySelector(".tapa");
+
+        const inicio =
+            document.getElementById("inicio");
+
+        const musica =
+            document.getElementById("musica");
+
+        const botonMusica =
+            document.getElementById("botonMusica");
+
+        const mensaje =
+            document.getElementById("mensaje");
+
+        const seccionVideos =
+            document.getElementById("seccionVideos");
+
+        const despedidaFinal =
+            document.getElementById("despedidaFinal");
+
+
+        /* =========================================================
+           TEXTO DE LA CARTA
+        ========================================================= */
+
+        const parrafos = [
+
+            `Hay muchas cosas que quisiera decirte,
+    pero quizá nunca encontré el momento
+    ni las palabras correctas para hacerlo.`,
+
+            `Hoy estoy escribiendo esta carta porque
+    hoy domingo 30/08/2026 dejo aquel cuarto que durante
+    tanto tiempo compartimos.`,
+
+            `Y aunque pueda parecer solamente un lugar,
+    para mí representa muchísimo más.
+    Allí quedaron nuestras risas, nuestras conversaciones,
+    nuestros planes, nuestros momentos felices
+    y también algunos de los momentos más difíciles
+    que nos tocó vivir.`,
+
+            `No quiero que esta carta sea una despedida
+    llena de reproches, de reclamos o de rencor.
+    Después de todo lo que vivimos,
+    no quiero quedarme con eso en el corazón.`,
+
+            `Quiero quedarme con los recuerdos bonitos.
+    Con aquella versión de nosotros que alguna vez
+    soñó con tener una vida juntos,
+    formar una familia y construir un futuro.`,
+
+            `Fueron casi cinco años de mi vida.
+    Y sería mentira decir que todo eso puede
+    desaparecer de un día para otro.`,
+
+            `Te amé de verdad, Kimberly.
+    Y aunque nuestra historia haya tomado
+    un camino diferente al que imaginábamos,
+    eso no cambia lo importante que fuiste para mí.`,
+
+            `También aprendí que amar a alguien
+    no significa olvidarse de uno mismo.
+    Y quizá esta sea una de las cosas
+    más difíciles que me ha tocado aprender.`,
+
+            `Durante mucho tiempo tuve miedo de perderte.
+    Hoy entiendo que también tenía que aprender
+    a no perderme a mí mismo.`,
+
+            `Y Kimberly, también quiero pedirte disculpas.
+    Perdóname por haber sido tan intenso contigo
+    durante esta última semana.`,
+
+            `Sé que muchas veces insistí demasiado.
+    La verdad es que simplemente quería tener
+    una última oportunidad de sentirte cerca,
+    de sentir tu cuerpo y de vivir una última vez
+    algo que durante tanto tiempo fue parte
+    de nuestra historia.`,
+
+            `Pero también había otra razón que quizá
+    nunca te expliqué de esta manera.`,
+
+            `Una parte de mí buscaba que llegaras a sentir
+    cólera u odio hacia mí.
+    Buscaba tener una razón definitiva
+    para poder alejarme de ti,
+    porque me estaba resultando demasiado difícil
+    hacerlo mientras todavía te amaba.`,
+
+            `Me quedo con las palabras que me dijistes.
+    que fui tu peor error, nunca debiste meterte conmigo,
+    que te arrepientes de haber estado conmigo,
+    gracias por todas esas palabras que me lastimaron,
+    como tu mismo me dijiste que soy el peor hombre, el pendejo y el dolido.
+    pero eso fue lo mejor que me dijiste para soltarte mi reyna para que seas feliz.`,
+
+            `Quizá no fue la mejor manera de hacerlo,
+    y por eso también te pido perdón.`,
+
+            `No quiero irme dejando más heridas
+    de las que ya existen entre nosotros.`,
+
+            `Por eso, esta vez quiero irme en paz.`,
+
+            `No me voy porque haya dejado de importarme.
+    Me voy porque también necesito aprender
+    a cuidar de mí mismo.`,
+
+            `Si con esa persona eres feliz,
+    entonces quiero aceptar esa realidad
+    aunque para mí no sea fácil.`,
+
+            `Y si realmente encontraste tu felicidad,
+    me marcharé con una sonrisa,
+    sabiendo que algún día pudiste encontrar
+    aquello que estabas buscando.`,
+
+            `Porque durante mucho tiempo sentí
+    que mi misión era cuidarte,
+    protegerte y estar pendiente de ti.`,
+
+            `Pero hoy entiendo que esa misión también
+    tiene que terminar.
+    Ya no me corresponde decidir por ti,
+    protegerte de cada cosa ni intentar
+    salvar nuestra historia.`,
+
+            `Tú tienes derecho a elegir tu camino,
+    así como yo tengo derecho a comenzar
+    a elegir el mío.`,
+
+            `No sé qué pasará después de este domingo.
+    No sé si algún día volveremos a hablar,
+    si nuestros caminos volverán a cruzarse
+    o si simplemente quedaremos como un recuerdo
+    importante en la vida del otro.`,
+
+            `Pero sí sé algo:
+    siempre voy a agradecer haber compartido
+    una parte tan importante de mi vida contigo.`,
+
+            `Gracias por las risas.
+    Gracias por los momentos felices.
+    Gracias por cada recuerdo.
+    Gracias incluso por las cosas difíciles,
+    porque también me enseñaron a crecer.`,
+
+            `No me voy deseándote el mal ni nada de eso mi reyna.
+    Al contrario, te deseo toda la felicidad
+    del mundo   , mi reyna.`,
+
+            `Quiero que seas muy feliz.
+    De verdad.`,
+
+            `Y si esa persona consigue hacerte feliz, o te hace feliz,
+    entonces me iré con la tranquilidad
+    de saber que encontraste aquello que buscabas.`,
+
+            `Tal vez algún día pueda recordar todo esto
+    sin dolor y que sea un bonito y hermoso recuerdo, solamente con gratitud.`,
+
+            `Esta no es una carta para pedirte que regreses.
+    Tampoco es una carta para que cambies de opinión.`,
+
+            `Es simplemente mi manera de decirte
+    que llegó el momento de cerrar esta etapa
+    y comenzar a caminar hacia adelante.`,
+
+            `Gracias por haber sido parte de mi hermosa historia,
+    Kimberly.`,
+
+            `Gracias por todo, mi reyna.`,
+
+            `Adiós a aquel cuarto que nos vio progresar.
+    Adiós a aquella etapa que nos vio crecer como compañeros y como pareja.
+    Y gracias por todo lo que alguna vez fuimos.`
+
+        ];
+
+
+        /* =========================================================
+           VELOCIDAD DE ESCRITURA
+        ========================================================= */
+
+        const velocidad = 38;
+
+
+        /* =========================================================
+           FUNCIÓN PARA ESPERAR
+        ========================================================= */
+
+        function esperar(ms) {
+
+            return new Promise(resolve => {
+
+                setTimeout(resolve, ms);
+
+            });
+
+        }
+
+
+        /* =========================================================
+           ESCRIBIR TEXTO
+        ========================================================= */
+
+        async function escribirTexto(texto, elemento) {
+
+
+            for (let i = 0; i < texto.length; i++) {
+
+
+                elemento.textContent += texto[i];
+
+
+                /*
+                    Velocidad especial para
+                    signos de puntuación
+                */
+
+                let tiempo = velocidad;
+
+
+                if (
+                    texto[i] === "." ||
+                    texto[i] === "," ||
+                    texto[i] === "?" ||
+                    texto[i] === "!"
+                ) {
+
+                    tiempo = 180;
+
+                }
+
+
+                await esperar(tiempo);
+
+            }
+
+        }
+
+
+        /* =========================================================
+           ESCRIBIR CARTA COMPLETA
+        ========================================================= */
+
+        async function escribirCarta() {
+
+
+            for (let i = 0; i < parrafos.length; i++) {
+
+
+                const parrafo =
+                    document.createElement("p");
+
+
+                parrafo.className =
+                    "parrafo-escritura";
+
+
+                mensaje.appendChild(parrafo);
+
+
+                /*
+                    Cursor
+                */
+
+                const cursor =
+                    document.createElement("span");
+
+                cursor.className =
+                    "cursor-escritura";
+
+
+                parrafo.appendChild(cursor);
+
+
+                /*
+                    Escribir letra por letra
+                */
+
+                for (
+                    let j = 0;
+                    j < parrafos[i].length;
+                    j++
+                ) {
+
+
+                    /*
+                        Eliminar cursor
+                        temporalmente
+                    */
+
+                    cursor.remove();
+
+
+                    parrafo.textContent +=
+                        parrafos[i][j];
+
+
+                    parrafo.appendChild(cursor);
+
+
+                    let tiempo =
+                        velocidad;
+
+
+                    /*
+                        Pausas naturales
+                    */
+
+                    if (
+                        parrafos[i][j] === "." ||
+                        parrafos[i][j] === "," ||
+                        parrafos[i][j] === "?" ||
+                        parrafos[i][j] === "!"
+                    ) {
+
+                        tiempo = 180;
+
+                    }
+
+
+                    await esperar(tiempo);
+
+                }
+
+
+                /*
+                    Pausa entre párrafos
+                */
+
+                await esperar(900);
+
+            }
+
+
+            /*
+                Quitar cursor
+            */
+
+            const cursorFinal =
+                document.querySelector(
+                    ".cursor-escritura"
+                );
+
+            if (cursorFinal) {
+
+                cursorFinal.remove();
+
+            }
+
+
+            /*
+                Mostrar videos
+            */
+
+            await esperar(1200);
+
+            seccionVideos.classList.add("visible");
+
+
+            await esperar(1000);
+
+            document.getElementById("video1")
+                .classList.add("visible");
+
+
+            await esperar(700);
+
+            document.getElementById("video2")
+                .classList.add("visible");
+
+
+            await esperar(700);
+
+            document.getElementById("video3")
+                .classList.add("visible");
+
+
+            /*
+                Despedida final
+            */
+
+            await esperar(1000);
+
+            despedidaFinal.classList.add("visible");
+
+        }
+
+
+        /* =========================================================
+           ABRIR CARTA
+        ========================================================= */
+
+        abrirCarta.addEventListener(
+            "click",
+            async function () {
+
+
+                /*
+                    Evitar doble clic
+                */
+
+                abrirCarta.style.pointerEvents =
+                    "none";
+
+
+                /*
+                    Abrir sobre
+                */
+
+                tapa.style.transform =
+                    "rotateX(180deg)";
+
+                /*
+Iniciar corazones rotos
+y caritas tristes
+*/
+
+                iniciarElementosTristes();
+
+
+                /*
+                    INICIAR MÚSICA
+                */
+
+                try {
+
+                    musica.volume = 0.45;
+
+                    await musica.play();
+
+                    botonMusica.classList.add(
+                        "visible"
+                    );
+
+                    botonMusica.textContent =
+                        "🔊";
+
+                } catch (error) {
+
+                    console.log(
+                        "No se pudo iniciar el audio:",
+                        error
+                    );
+
+                }
+
+
+                /*
+                    Esperar apertura
+                */
+
+                await esperar(1100);
+
+
+                /*
+                    Ocultar inicio
+                */
+
+                inicio.style.display =
+                    "none";
+
+
+                /*
+                    Mostrar carta
+                */
+
+                cartaContenido.style.display =
+                    "block";
+
+
+                /*
+                    Comenzar desde arriba
+                */
+
+                window.scrollTo({
+
+                    top: 0,
+
+                    behavior: "smooth"
+
+                });
+
+
+                /*
+                    Comenzar escritura
+                */
+
+                await esperar(1200);
+
+                escribirCarta();
+
+            }
+        );
+
+
+        /* =========================================================
+           BOTÓN DE MÚSICA
+        ========================================================= */
+
+        botonMusica.addEventListener(
+            "click",
+            function (event) {
+
+
+                /*
+                    Evitar que el clic
+                    afecte otras cosas
+                */
+
+                event.stopPropagation();
+
+
+                if (musica.paused) {
+
+
+                    musica.play();
+
+                    botonMusica.textContent =
+                        "🔊";
+
+
+                } else {
+
+
+                    musica.pause();
+
+                    botonMusica.textContent =
+                        "🔇";
+
+                }
+
+            }
+        );
+
+    </script>
+
+    <script>
+        /* =========================================================
+   CERRAR CARTA
+========================================================= */
+
+        const botonCerrarCarta =
+            document.getElementById(
+                "botonCerrarCarta"
+            );
+
+
+        botonCerrarCarta.addEventListener(
+            "click",
+            function () {
+
+
+                /*
+                    Detener música
+                */
+
+                musica.pause();
+
+
+                /*
+                    Volver la música
+                    al principio
+                */
+
+                musica.currentTime = 0;
+
+
+                /*
+                    Ocultar botón de música
+                */
+
+                botonMusica.classList.remove(
+                    "visible"
+                );
+
+
+                /*
+                    Detener corazones
+                    y caritas
+                */
+
+                detenerElementosTristes();
+
+
+                /*
+                    Ocultar carta
+                */
+
+                cartaContenido.style.display =
+                    "none";
+
+
+                /*
+                    Mostrar pantalla inicial
+                */
+
+                inicio.style.display =
+                    "flex";
+
+
+                /*
+                    Volver a cerrar
+                    el sobre
+                */
+
+                tapa.style.transform =
+                    "rotateX(0deg)";
+
+
+                /*
+                    Permitir nuevamente
+                    tocar la carta
+                */
+
+                abrirCarta.style.pointerEvents =
+                    "auto";
+
+
+                /*
+                    Regresar al inicio
+                */
+
+                window.scrollTo({
+
+                    top: 0,
+
+                    behavior: "smooth"
+
+                }
+
+                );
+
+            });
+    </script>
+
+    <script>
+
+        /* =========================================================
+   ELEMENTOS TRISTES
+========================================================= */
+
+        const elementosTristes =
+            document.getElementById("elementosTristes");
+
+
+        /* =========================================================
+           CREAR CORAZONES ROTOS Y CARITAS
+        ========================================================= */
+
+        const simbolosTristes = [
+            "💔",
+            "💔",
+            "😢",
+            "😔",
+            "🥀",
+            "💔",
+            "😞"
+        ];
+
+
+        function crearElementoTriste() {
+
+            const elemento =
+                document.createElement("span");
+
+
+            elemento.className =
+                "triste";
+
+
+            /*
+                Elegir símbolo aleatorio
+            */
+
+            elemento.textContent =
+                simbolosTristes[
+                Math.floor(
+                    Math.random() *
+                    simbolosTristes.length
+                )
+                ];
+
+
+            /*
+                Posición horizontal
+            */
+
+            elemento.style.left =
+                Math.random() * 100 + "%";
+
+
+            /*
+                Tamaño aleatorio
+            */
+
+            const tamaño =
+                20 + Math.random() * 25;
+
+            elemento.style.fontSize =
+                tamaño + "px";
+
+
+            /*
+                Duración aleatoria
+            */
+
+            const duracion =
+                5 + Math.random() * 7;
+
+            elemento.style.animationDuration =
+                duracion + "s";
+
+
+            /*
+                Pequeño retraso aleatorio
+            */
+
+            elemento.style.animationDelay =
+                Math.random() * 2 + "s";
+
+
+            elementosTristes.appendChild(
+                elemento
+            );
+
+
+            /*
+                Eliminar después
+                de la animación
+            */
+
+            setTimeout(() => {
+
+                elemento.remove();
+
+            }, (duracion + 3) * 1000);
+
+        }
+
+
+        /* =========================================================
+           LLUVIA TRISTE
+        ========================================================= */
+
+        let intervaloTriste = null;
+
+
+        function iniciarElementosTristes() {
+
+            elementosTristes.classList.add(
+                "activo"
+            );
+
+
+            /*
+                Crear varios inicialmente
+            */
+
+            for (
+                let i = 0;
+                i < 12;
+                i++
+            ) {
+
+                setTimeout(
+                    crearElementoTriste,
+                    i * 180
+                );
+
+            }
+
+
+            /*
+                Seguir creando
+            */
+
+            intervaloTriste =
+                setInterval(
+                    crearElementoTriste,
+                    500
+                );
+
+        }
+
+
+        function detenerElementosTristes() {
+
+            elementosTristes.classList.remove(
+                "activo"
+            );
+
+
+            if (intervaloTriste) {
+
+                clearInterval(
+                    intervaloTriste
+                );
+
+                intervaloTriste = null;
+            }
+
+
+            /*
+                Eliminar elementos existentes
+            */
+
+            elementosTristes.innerHTML = "";
+
+        }
+    </script>
+
+
+</body>
+
+</html>
